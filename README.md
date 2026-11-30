@@ -16,3 +16,7 @@ curl -i -X POST http://localhost:8090/api/v1/principales/receive -H "Content-Typ
 ```bash
 docker exec -it principal-kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic principal-events --from-beginning --formatter-property print.key=true --formatter-property key.separator=" | "
 ```
+## Consumer group
+```bahs
+docker exec -it principal-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group seguimiento-service-group
+```
