@@ -17,3 +17,16 @@ services:
       KAFKA_TRNASACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       CLUSTER_ID: MiQueridoClusterKafka
+  postgres:
+    image: postgres:18
+    container_name: principal-postgres
+    environment:
+      POSTGRES_DB: principal_seguimiento
+      POSTGRES_USER: principal_user
+      POSTGRES_PASSWORD: Patito123456+
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_datos:/var/lib/postgresql
+volumes:
+  postgres_datos:

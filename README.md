@@ -7,6 +7,12 @@ docker exec -it principal-kafka /opt/kafka/bin/kafka-topics.sh --create --topic 
 ```bash
 docker exec -it 09f824ab0ffc /opt/kafka/bin/kafka-topics.sh --list --bootstrap-server localhost:9092
 ```
+# PostgreSQL
+## Conectandonos al contenedor de PostgreSQL
+```bah
+docker exec -it principal-postgres  psql -U principal_user -d principal_seguimiento
+```
+
 # Realizando pruebas
 ## Enviando un paquete
 ```bash
@@ -19,4 +25,13 @@ docker exec -it principal-kafka /opt/kafka/bin/kafka-console-consumer.sh --boots
 ## Consumer group
 ```bahs
 docker exec -it principal-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group seguimiento-service-group
+```
+## Cambiando el estado de un paquete (status)
+```bash
+curl -i -X POST http://localhost:8090/api/v1/principales/PACK-1300/status -H "Content-Type: application/json" -d '{"status": "CLASIFICADO","ubicacion": "Centro de clasificación de La Paz"}'
+```
+Podemos ejecutar el comando anterior cambiando el status a EN_TRANSITO, ENVIADO.
+## Consultando el historial de un paquete
+```bahs
+curl -i http://localhost:8091/api/v1/seguimiento/historial/PACK-1300
 ```
