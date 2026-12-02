@@ -1,5 +1,6 @@
 package com.software.seguimiento_service.controller;
 
+import com.software.seguimiento_service.entity.PrincipalEventEntity;
 import com.software.seguimiento_service.event.PrincipalStatusCambiado;
 import com.software.seguimiento_service.service.PrincipalHistorialService;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +18,7 @@ public class PrincipalHistorialController {
         this.principalHistorialService = principalHistorialService;
     }
     @GetMapping("/historial/{principalId}")
-    public List<PrincipalStatusCambiado> getHistorial(@PathVariable String principalId) {
+    public List<PrincipalEventEntity> getHistorial(@PathVariable String principalId) {
         return principalHistorialService.findHistorial(principalId);
     }
 }
