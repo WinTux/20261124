@@ -32,6 +32,20 @@ curl -i -X POST http://localhost:8090/api/v1/principales/PACK-1300/status -H "Co
 ```
 Podemos ejecutar el comando anterior cambiando el status a EN_TRANSITO, ENVIADO.
 ## Consultando el historial de un paquete
-```bahs
+```bash
 curl -i http://localhost:8091/api/v1/seguimiento/historial/PACK-1300
+```
+## Consultando el estado actual de un paquete
+```bash
+curl -i http://localhost:8091/api/v1/seguimiento/PACK-1300
+```
+
+## Realizando una consulta en la base de datos para verificar el estado actual y el historial
+```bash
+docker exec -it principal-postgres  psql -U principal_user -d principal_seguimiento
+```
+```sql
+SELECT * FROM principal;
+SELECT evento_id, principal_id, tipo_evento, status, ubicacion, fecha_suceso FROM principal_event ORDER BY fecha_suceso;
+\q
 ```
