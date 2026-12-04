@@ -94,16 +94,6 @@ public class PrincipalHistorialService {
             throw new PrincipalCambioIvalidoException("Transición no permitida: " + statusActual + " -> " + statusNuevo);
         }
         principal.actualizarStatus(evento.status(), evento.ubicacion());
-        principalEventRepository.save(
-                new PrincipalEventEntity(
-                        evento.eventoId(),
-                        evento.principalId(),
-                        "PrincipalStatusCambiado",
-                        evento.status(),
-                        evento.ubicacion(),
-                        evento.fechaSuceso()
-                )
-        );
         log.info("Evento de cambio de estado guardado. eventoId={}, principalId={}, estadoNuevo={}",
                 evento.eventoId(), evento.principalId(), evento.status());
         principal.actualizarStatus(evento.status(), evento.ubicacion());
