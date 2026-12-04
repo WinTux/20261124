@@ -59,7 +59,7 @@ public class SeguimientoService {
                 principalGuardado.getPrincipalId(),
                 principalGuardado.getEstadoActual(),
                 principalGuardado.getUbicacionActual());
-
+/*
         PrincipalEventEntity eventoGuardado = principalEventRepository.save(
                 new PrincipalEventEntity(
                         principalReceived.eventoId(),
@@ -74,7 +74,7 @@ public class SeguimientoService {
                 eventoGuardado.getId(),
                 eventoGuardado.getEventoId(),
                 eventoGuardado.getPrincipalId(),
-                eventoGuardado.getTipoEvento());
+                eventoGuardado.getTipoEvento());*/
     }
 
     public PrincipalEntity findById(String principalId) {

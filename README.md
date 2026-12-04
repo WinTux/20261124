@@ -49,3 +49,7 @@ SELECT * FROM principal;
 SELECT evento_id, principal_id, tipo_evento, status, ubicacion, fecha_suceso FROM principal_event ORDER BY fecha_suceso;
 \q
 ```
+## Consulta para verificar el estdo actual de un paquete
+```bash
+SELECT evento_id, principal_id, tipo_evento, status FROM principal_event WHERE principal_id = 'PACK-1300';
+```

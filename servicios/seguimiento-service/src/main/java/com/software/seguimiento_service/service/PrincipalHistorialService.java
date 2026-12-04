@@ -33,17 +33,23 @@ public class PrincipalHistorialService {
         log.info("Registrando evento de cambio de estado. eventoId={}, principalId={}, status={}, ubicacion={}",
                 evento.eventoId(), evento.principalId(), evento.status(), evento.ubicacion());
         //historial.computeIfAbsent(evento.principalId(), id -> new CopyOnWriteArrayList<>()).add(evento);
+        PrincipalEntity principal = principalRepository
+                .findByPrincipalIdForUpdate(evento.principalId())
+                .orElseThrow(() -> {
+                    log.warn("Principal no encontrado para registrar evento. principalId={}, eventoId={}",evento.principalId(), evento.eventoId());
+                    return new PaqueteNotFoundException(evento.principalId());
+                });
         if (principalEventRepository.existsByEventoId(evento.eventoId())) {
             log.info("Evento duplicado ignorado. eventoId={}, principalId={}", evento.eventoId(), evento.principalId());
             return;
         }
 
-        PrincipalEntity principal = principalRepository.findByPrincipalIdForUpdate(evento.principalId())
+        /*PrincipalEntity principal = principalRepository.findByPrincipalIdForUpdate(evento.principalId())
                 .orElseThrow(() -> {
                     log.warn("Principal no encontrado para registrar evento. principalId={}, eventoId={}",
                             evento.principalId(), evento.eventoId());
                     return new UserPrincipalNotFoundException(evento.principalId());
-                });
+                });*/
         log.debug("Principal encontrado con bloqueo para actualización. principalId={}, estadoActual={}",
                 evento.principalId(), principal.getEstadoActual());
         PrincipalStatus estadoActual =
@@ -61,6 +67,33 @@ public class PrincipalHistorialService {
                     evento.principalId(), evento.eventoId(), estadoActual, estadoNuevo);
             throw new PrincipalCambioIvalidoException("Transición no permitida desde " + estadoActual + " a " + estadoNuevo + ".");
         }
+        // Insertando el evento de manera atómica
+        int insertado = principalEventRepository.insertIfAbsent(
+                evento.eventoId(),
+                evento.principalId(),
+                "PrincipalStatusCambiado",
+                evento.status(),
+                evento.ubicacion(),
+                evento.fechaSuceso()
+        );
+        if (insertado == 0){
+            return;
+        }
+
+        PrincipalStatus statusActual =
+                PrincipalStatus.valueOf(principal.getEstadoActual());
+        PrincipalStatus statusNuevo;
+        try{
+            statusNuevo = PrincipalStatus.valueOf(evento.status());
+        }catch(IllegalArgumentException e){
+            log.error("Estado desconocido: " + evento.status());
+            throw  new PrincipalCambioIvalidoException("Estado desconocido: " + evento.status());
+        }
+        if(!statusActual.puedeCambiarA(statusNuevo)){
+            log.error("Transición no permitida: " + statusActual + " -> " + statusNuevo);
+            throw new PrincipalCambioIvalidoException("Transición no permitida: " + statusActual + " -> " + statusNuevo);
+        }
+        principal.actualizarStatus(evento.status(), evento.ubicacion());
         principalEventRepository.save(
                 new PrincipalEventEntity(
                         evento.eventoId(),
